@@ -204,7 +204,8 @@ Generated interviews use the following sections: `introduction`, `resume`, `tech
     │   ├── app.ts            # Express application setup
     │   └── ...
     ├── .env.example
-    ├── server.ts             # Server bootstrap and graceful shutdown
+    ├── server.ts             # Vercel entry point (exports the Express app)
+    ├── local.ts              # Local/Render/Railway bootstrap and graceful shutdown
     └── tsconfig.json
 ```
 
@@ -502,8 +503,8 @@ npm start         # Run the compiled API (dist/server.js)
 
 ### Frontend — Vercel
 
-1. Import the repository into Vercel.
-2. Set the **root directory** to `client`.
+1. Import the repository into Vercel and create a separate project for the frontend.
+2. In **Configure Project**, set the **Root Directory** to `client`. If the field is hidden, deploy first, then open **Settings → General → Root Directory**, set it to `client`, and redeploy.
 3. Use the default Vite settings:
    - **Build command:** `npm run build`
    - **Output directory:** `dist`
@@ -511,9 +512,9 @@ npm start         # Run the compiled API (dist/server.js)
    ```env
    VITE_API_BASE_URL=https://your-api.example.com
    ```
-5. Deploy. The included `vercel.json` rewrites all routes to `index.html` for client-side routing.
+5. Deploy. The included `client/vercel.json` rewrites all routes to `index.html` for client-side routing.
 
-### Backend — Render or Railway
+### Backend — Render or Railway (recommended)
 
 1. Create a new web service from the repository.
 2. Set the **root directory** to `server`.
@@ -527,6 +528,15 @@ npm start         # Run the compiled API (dist/server.js)
    CLIENT_URL=https://your-app.vercel.app
    ```
    Multiple origins can be separated by commas.
+
+### Backend — Vercel (optional)
+
+1. Create a second Vercel project from the same repository.
+2. Set the **Root Directory** to `server`. Vercel detects Express automatically via the `server.ts` entry point and `server/vercel.json`.
+3. Add the same server environment variables (including `CLIENT_URL` and `MONGO_CONNECTION_STRING`).
+4. Deploy. MongoDB connections are reused across warm invocations.
+
+> **Vercel upload limit:** Vercel Functions accept request bodies up to **4.5 MB** by default. Resume uploads are capped at 5 MB and audio answers at 15 MB, so a large audio answer can be rejected with `413 FUNCTION_PAYLOAD_TOO_LARGE`. If voice answers are important, run the API on Render or Railway, or keep recordings below 4.5 MB.
 
 ### Database — MongoDB Atlas
 
